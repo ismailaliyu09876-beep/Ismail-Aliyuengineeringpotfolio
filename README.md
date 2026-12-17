@@ -21,6 +21,8 @@ Replace the owner and collection photos under `assets/photos/` when updated imag
 
 The feedback and selected-piece enquiry forms submit to Formspree (`https://formspree.io/f/xaejbgjl`), which processes entries and forwards them to the business email configured and verified in Formspree. Visitors provide their email address in the Reply-To field so the owner can respond directly. Selected-piece enquiries include links to the corresponding hosted product photos; images are not attached. The static site does not store submissions. Formspree is a third-party service; review its privacy terms and submission limits.
 
+The on-page Style Assistant provides scripted answers for basic collection questions and can forward the chat transcript and visitor email to the same Formspree inbox. It is not generative AI and does not provide live agent chat; the owner replies asynchronously by email.
+
 ## Deployment
 
 The workflow in `.github/workflows/pages.yml` publishes the repository root to GitHub Pages on pushes to `main`. Enable **Settings → Pages → Build and deployment → GitHub Actions** if Pages has not been configured for the repository.

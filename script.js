@@ -22,6 +22,13 @@ const shortlistForm = document.querySelector("#shortlistForm");
 const shareShortlist = document.querySelector("#shareShortlist");
 const menuToggle = document.querySelector(".menu-toggle");
 const mainNav = document.querySelector("#mainNav");
+const chatLauncher = document.querySelector("#chatLauncher");
+const siteChat = document.querySelector("#siteChat");
+const chatMessages = document.querySelector("#chatMessages");
+const chatHandoff = document.querySelector("#chatHandoff");
+const chatHandoffForm = document.querySelector("#chatHandoffForm");
+const chatTranscript = document.querySelector("#chatTranscript");
+const chatThread = [];
 
 let activeFilter = "all";
 
@@ -240,6 +247,105 @@ mainNav.querySelectorAll("a").forEach((link) => {
     menuToggle.setAttribute("aria-expanded", "false");
     menuToggle.setAttribute("aria-label", "Open navigation");
   });
+});
+
+function addChatMessage(text, sender) {
+  const message = { text, sender };
+  chatThread.push(message);
+  const bubble = document.createElement("div");
+  bubble.className = `chat-bubble ${sender === "visitor" ? "visitor-bubble" : "assistant-bubble"}`;
+  bubble.textContent = text;
+  chatMessages.append(bubble);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function assistantReply(message) {
+  const normalized = message.toLowerCase();
+  if (/\b(number|numbered|edition|rlc|001|002|003|004|005|006)\b/.test(normalized)) {
+    return "Each sample has an RLC number to make it easy to refer to. Save pieces to your shortlist to email the owner their names and photo links. Numbers are sample identifiers, not confirmed stock.";
+  }
+  if (/\b(collection|browse|clothes|clothing|pieces|styles)\b/.test(normalized)) {
+    return "We have six sample styles across four design directions. Tap “Explore the collection” to browse and filter them. The samples are for preview; ask the owner to confirm real designs and availability.";
+  }
+  if (/\b(price|cost|pay|payment|buy|order|available|availability|delivery|shipping|size)\b/.test(normalized)) {
+    return "I can’t confirm prices, sizes, delivery, or stock automatically. Save the piece and send an enquiry, or choose “Talk to the owner” so they can reply by email.";
+  }
+  if (/\b(owner|human|agent|person|support|help|contact|email)\b/.test(normalized)) {
+    chatHandoff.hidden = false;
+    return "Of course. Leave your email below and I’ll pass this chat to the owner. They’ll follow up by email; there isn’t a live agent connected to this chat.";
+  }
+  return "Thanks for asking! I don’t have that detail to confirm. I can pass your question to the owner—choose “Talk to the owner” and leave your email for a reply.";
+}
+
+function openSiteChat() {
+  siteChat.classList.add("is-open");
+  siteChat.setAttribute("aria-hidden", "false");
+  chatLauncher.setAttribute("aria-expanded", "true");
+  document.querySelector("#chatMessage").focus();
+}
+
+function closeSiteChat() {
+  siteChat.classList.remove("is-open");
+  siteChat.setAttribute("aria-hidden", "true");
+  chatLauncher.setAttribute("aria-expanded", "false");
+  chatLauncher.focus();
+}
+
+chatLauncher.addEventListener("click", () => {
+  if (siteChat.classList.contains("is-open")) closeSiteChat();
+  else openSiteChat();
+});
+document.querySelector("#chatClose").addEventListener("click", closeSiteChat);
+
+document.querySelectorAll("[data-chat-action]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const action = button.dataset.chatAction;
+    if (action === "collection") {
+      addChatMessage("Show me the collection", "visitor");
+      addChatMessage("Of course! I’ll take you to the six sample pieces. Select a design direction or search by name to explore.", "assistant");
+      document.querySelector("#collection").scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    if (action === "numbered") {
+      addChatMessage(button.textContent, "visitor");
+      addChatMessage(assistantReply("How do numbered pieces work?"), "assistant");
+      return;
+    }
+    chatHandoff.hidden = false;
+    addChatMessage(button.textContent, "visitor");
+    addChatMessage("Absolutely. Leave your email below and I’ll pass this conversation to the owner for a follow-up by email.", "assistant");
+    document.querySelector("#chatEmail").focus();
+  });
+});
+
+document.querySelector("#chatComposer").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const input = document.querySelector("#chatMessage");
+  const message = input.value.trim();
+  if (!message) return;
+  addChatMessage(message, "visitor");
+  input.value = "";
+  const reply = assistantReply(message);
+  window.setTimeout(() => addChatMessage(reply, "assistant"), 250);
+});
+
+chatHandoffForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const status = document.querySelector("#chatHandoffStatus");
+  const submitButton = chatHandoffForm.querySelector('button[type="submit"]');
+  chatTranscript.value = chatThread
+    .map(({ sender, text }) => `${sender === "visitor" ? "Visitor" : "Assistant"}: ${text}`)
+    .join("\n");
+  await submitForm(
+    chatHandoffForm,
+    status,
+    submitButton,
+    "Your conversation has been sent. The owner can reply to your email.",
+    () => {
+      chatHandoffForm.reset();
+      chatThread.length = 0;
+    },
+  );
 });
 
 document.querySelector("#year").textContent = new Date().getFullYear();

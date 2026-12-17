@@ -281,6 +281,43 @@
       </div>
     </aside>
 
+    <button class="chat-launcher" id="chatLauncher" type="button" aria-expanded="false" aria-controls="siteChat" aria-label="Open style assistant">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6a7.5 7.5 0 1 1 17-3.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg>
+      <span>Need a hand?</span>
+    </button>
+    <section class="site-chat" id="siteChat" aria-label="Ranking Luxury Cloth style assistant" aria-hidden="true">
+      <header class="chat-header">
+        <div class="chat-avatar">R</div>
+        <div><h2>Style assistant</h2><p><span class="online-dot"></span> Here to help you explore</p></div>
+        <button class="chat-close" id="chatClose" type="button" aria-label="Close chat">×</button>
+      </header>
+      <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions">
+        <div class="chat-bubble assistant-bubble">Hi there! Welcome to Ranking Luxury Cloth. I can help you explore our numbered collection or pass a question to the owner.</div>
+        <div class="chat-quick-actions">
+          <button type="button" data-chat-action="collection">Explore the collection</button>
+          <button type="button" data-chat-action="numbered">How do numbered pieces work?</button>
+          <button type="button" data-chat-action="owner">Talk to the owner</button>
+        </div>
+      </div>
+      <div class="chat-handoff" id="chatHandoff" hidden>
+        <p>Leave your email and the owner can reply. This sends your chat to the business inbox; it is not live agent chat.</p>
+        <form id="chatHandoffForm" action="https://formspree.io/f/xaejbgjl" method="POST">
+          <input type="hidden" name="_subject" value="Chat support request — Ranking Luxury Cloth" />
+          <input type="hidden" name="chat_transcript" id="chatTranscript" value="" />
+          <label class="sr-only" for="chatEmail">Your email for a reply</label>
+          <input id="chatEmail" name="_replyto" type="email" autocomplete="email" maxlength="254" placeholder="Your email address" required />
+          <button class="chat-send-owner" type="submit">Email the owner <span aria-hidden="true">↗</span></button>
+          <p class="chat-handoff-status" id="chatHandoffStatus" aria-live="polite"></p>
+        </form>
+      </div>
+      <form class="chat-composer" id="chatComposer">
+        <label class="sr-only" for="chatMessage">Ask a question</label>
+        <input id="chatMessage" type="text" maxlength="400" placeholder="Ask us something…" autocomplete="off" />
+        <button type="submit" aria-label="Send message"><span aria-hidden="true">↑</span></button>
+      </form>
+      <p class="chat-disclaimer">Instant automated guidance · Owner replies by email</p>
+    </section>
+
     <script src="script.js"></script>
   </body>
 </html>
