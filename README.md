@@ -19,7 +19,7 @@ Replace the owner and collection photos under `assets/photos/` when updated imag
 
 ## Feedback and enquiries
 
-The site has no server or form provider. Feedback and shortlist enquiries are assembled in the browser and opened in the device share sheet; the visitor chooses where to send them. If a browser does not support sharing, the message is copied for manual sending. Nothing is submitted to or stored by the website.
+The feedback form submits to Formspree (`https://formspree.io/f/xaejbgjl`), which processes entries and forwards them to the business email configured and verified in Formspree. The static site does not store submissions. The shortlist enquiry remains a device share/copy action for the visitor to send manually. Formspree is a third-party service; review its privacy terms and submission limits.
 
 ## Deployment
 

@@ -181,20 +181,35 @@ document.querySelector("#feedbackForm").addEventListener("submit", async (event)
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
 
-  const values = new FormData(form);
-  const note = String(values.get("note") || "").trim();
-  const message = [
-    "Hello Ranking Luxury Cloth,",
-    "",
-    `My preferred design direction: ${values.get("direction")}.`,
-    `Piece I like: ${values.get("piece") || "I’m exploring the whole edit"}.`,
-    `Please make more: ${values.get("vote")}.`,
-    ...(note ? ["", `A note from me: ${note}`] : []),
-    "",
-    "Thank you for inviting feedback on the next collection.",
-  ].join("\n");
+  const status = document.querySelector("#feedbackStatus");
+  const submitButton = form.querySelector('button[type="submit"]');
+  status.textContent = "";
+  submitButton.disabled = true;
+  submitButton.setAttribute("aria-busy", "true");
 
-  await shareMessage({ title: "Feedback — Ranking Luxury Cloth", text: message }, "#feedbackStatus");
+  try {
+    const response = await fetch(form.action, {
+      method: "POST",
+      body: new FormData(form),
+      headers: { Accept: "application/json" },
+    });
+    const result = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      const details = result?.errors?.map((error) => error.message).filter(Boolean).join(" ");
+      throw new Error(details || result?.error || "The form service could not accept your feedback.");
+    }
+
+    form.reset();
+    status.textContent = "Thanks — your feedback has been sent to Ranking Luxury Cloth.";
+  } catch (error) {
+    status.textContent = error instanceof TypeError
+      ? "Could not connect to the feedback service. Check your connection and try again."
+      : error.message;
+  } finally {
+    submitButton.disabled = false;
+    submitButton.removeAttribute("aria-busy");
+  }
 });
 
 menuToggle.addEventListener("click", () => {

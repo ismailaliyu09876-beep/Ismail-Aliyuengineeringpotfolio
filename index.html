@@ -205,10 +205,11 @@
         <div class="feedback-heading">
           <p class="eyebrow"><span class="eyebrow-line"></span> A conversation, not a checkout</p>
           <h2>Tell us what<br /><em>you want to wear.</em></h2>
-          <p>Choose your favorite direction, leave a note, then share it through your usual messaging app. Your feedback helps us plan the next collection.</p>
-          <p class="privacy-note"><span aria-hidden="true">↗</span> No account or backend. Your message stays on your device until you share it.</p>
+          <p>Choose your favorite direction, leave a note, and send your feedback directly to the business. Your input helps shape the next collection.</p>
+          <p class="privacy-note"><span aria-hidden="true">↗</span> Feedback is delivered by Formspree, our form-processing provider. No account is needed.</p>
         </div>
-        <form class="feedback-form" id="feedbackForm">
+        <form class="feedback-form" id="feedbackForm" action="https://formspree.io/f/xaejbgjl" method="POST">
+          <input type="hidden" name="_subject" value="New collection feedback — Ranking Luxury Cloth" />
           <label for="feedbackDirection">Which design direction speaks to you?</label>
           <select id="feedbackDirection" name="direction" required>
             <option value="" selected disabled>Choose a direction</option>
@@ -240,7 +241,7 @@
 
           <label for="feedbackNote">Anything else? <span class="optional">(optional)</span></label>
           <textarea id="feedbackNote" name="note" rows="3" maxlength="500" placeholder="A color, a fit, a piece you have in mind…"></textarea>
-          <button class="button button-light button-share" type="submit">Share your feedback <span aria-hidden="true">↗</span></button>
+          <button class="button button-light button-share" type="submit">Send your feedback <span aria-hidden="true">↗</span></button>
           <p class="form-status" id="feedbackStatus" aria-live="polite"></p>
         </form>
       </section>
