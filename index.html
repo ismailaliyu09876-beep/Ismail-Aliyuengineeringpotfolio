@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111111" />
+    <meta name="description" content="Ranking Luxury Cloth - refined clothing for modern wardrobes." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23171714'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='38' font-family='serif' font-style='italic' fill='white'%3ER%3C/text%3E%3C/svg%3E" />
+    <title>Ranking Luxury Cloth</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="announcement">
+      Complimentary delivery on all orders over $150
+    </div>
+
+    <header class="header">
+      <a class="brand" href="#" aria-label="Ranking Luxury Cloth home">
+        <span class="brand-mark">R</span>
+        <span>RANKING <b>LUXURY CLOTH</b></span>
+      </a>
+
+      <nav class="nav" aria-label="Main navigation">
+        <a class="active" href="#new">New</a>
+        <a href="#shop">Men</a>
+        <a href="#shop">Women</a>
+        <a href="#story">About</a>
+      </nav>
+
+      <button class="cart-button" type="button" aria-label="Open shopping bag">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L20.5 7H6" /><circle cx="9" cy="19" r="1" /><circle cx="17" cy="19" r="1" /></svg>
+        <span>Bag</span>
+        <strong id="cartCount">0</strong>
+      </button>
+    </header>
+
+    <main>
+      <section class="hero" id="new">
+        <div class="hero-copy">
+          <p class="eyebrow">The new collection</p>
+          <h1>Dress with<br /><em>distinction.</em></h1>
+          <p class="hero-text">Refined essentials, contemporary cuts and effortless pieces designed for every moment.</p>
+          <a class="button button-light" href="#shop">Shop collection <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="hero-visual" role="img" aria-label="Luxury fashion model in a cream suit">
+          <div class="hero-ring"></div>
+          <img src="assets/hero.svg" alt="Man in an elegant neutral suit" />
+        </div>
+        <div class="hero-index"><span>01</span><i></i><span>04</span></div>
+      </section>
+
+      <section class="shop" id="shop">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow dark">Curated for you</p>
+            <h2>New arrivals</h2>
+          </div>
+          <div class="filters" aria-label="Product filters">
+            <button class="filter active" type="button" data-filter="all">All</button>
+            <button class="filter" type="button" data-filter="men">Men</button>
+            <button class="filter" type="button" data-filter="women">Women</button>
+          </div>
+        </div>
+
+        <div class="product-grid">
+          <article class="product" data-category="men">
+            <div class="product-image">
+              <span class="tag">New</span>
+              <button class="favorite" type="button" aria-label="Add tailored blazer to favorites">♡</button>
+              <img src="assets/blazer.svg" alt="Tailored black and white men's suit" />
+            </div>
+            <div class="product-info">
+              <div><h3>Signature Tailored Blazer</h3><p>$189</p></div>
+              <button class="add-button" type="button" data-name="Signature Tailored Blazer" data-price="189" aria-label="Add Signature Tailored Blazer to bag">+</button>
+            </div>
+          </article>
+
+          <article class="product" data-category="women">
+            <div class="product-image">
+              <span class="tag">New</span>
+              <button class="favorite" type="button" aria-label="Add silk evening dress to favorites">♡</button>
+              <img src="assets/dress.svg" alt="Elegant neutral evening dress" />
+            </div>
+            <div class="product-info">
+              <div><h3>Silk Evening Dress</h3><p>$225</p></div>
+              <button class="add-button" type="button" data-name="Silk Evening Dress" data-price="225" aria-label="Add Silk Evening Dress to bag">+</button>
+            </div>
+          </article>
+
+          <article class="product" data-category="men">
+            <div class="product-image">
+              <button class="favorite" type="button" aria-label="Add classic cashmere coat to favorites">♡</button>
+              <img src="assets/coat.svg" alt="Classic long coat" />
+            </div>
+            <div class="product-info">
+              <div><h3>Classic Cashmere Coat</h3><p>$265</p></div>
+              <button class="add-button" type="button" data-name="Classic Cashmere Coat" data-price="265" aria-label="Add Classic Cashmere Coat to bag">+</button>
+            </div>
+          </article>
+
+          <article class="product" data-category="women">
+            <div class="product-image">
+              <span class="tag sale">Exclusive</span>
+              <button class="favorite" type="button" aria-label="Add sculpted satin set to favorites">♡</button>
+              <img src="assets/set.svg" alt="Woman wearing a refined satin outfit" />
+            </div>
+            <div class="product-info">
+              <div><h3>Sculpted Satin Set</h3><p>$198</p></div>
+              <button class="add-button" type="button" data-name="Sculpted Satin Set" data-price="198" aria-label="Add Sculpted Satin Set to bag">+</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="story" id="story">
+        <p class="eyebrow dark">Our philosophy</p>
+        <h2>Made for those who<br />understand <em>quiet luxury.</em></h2>
+        <p>Every piece balances timeless form with modern detail. Carefully selected fabrics, considered silhouettes and uncompromising finish.</p>
+      </section>
+    </main>
+
+    <aside class="cart-panel" aria-hidden="true">
+      <div class="cart-header">
+        <h2>Your bag</h2>
+        <button class="cart-close" type="button" aria-label="Close shopping bag">×</button>
+      </div>
+      <div class="cart-items"><p class="empty-cart">Your bag is empty.</p></div>
+      <div class="cart-footer">
+        <div><span>Subtotal</span><strong id="cartTotal">$0</strong></div>
+        <button class="checkout-button" type="button">Checkout</button>
+      </div>
+    </aside>
+    <div class="overlay"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
