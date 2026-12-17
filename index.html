@@ -205,11 +205,15 @@
         <div class="feedback-heading">
           <p class="eyebrow"><span class="eyebrow-line"></span> A conversation, not a checkout</p>
           <h2>Tell us what<br /><em>you want to wear.</em></h2>
-          <p>Choose your favorite direction, leave a note, and send your feedback directly to the business. Your input helps shape the next collection.</p>
-          <p class="privacy-note"><span aria-hidden="true">↗</span> Feedback is delivered by Formspree, our form-processing provider. No account is needed.</p>
+          <p>Choose your favorite direction, leave a note, and send your feedback directly to the business. Add your email if you would like a personal reply.</p>
+          <p class="privacy-note"><span aria-hidden="true">↗</span> Formspree delivers your message. Your email is used to reply to you, not to create an account.</p>
         </div>
         <form class="feedback-form" id="feedbackForm" action="https://formspree.io/f/xaejbgjl" method="POST">
           <input type="hidden" name="_subject" value="New collection feedback — Ranking Luxury Cloth" />
+          <input type="hidden" name="photo_link" id="feedbackPhotoLink" value="" />
+          <label for="feedbackEmail">Your email, so we can reply</label>
+          <input class="feedback-text-input" id="feedbackEmail" name="_replyto" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required />
+
           <label for="feedbackDirection">Which design direction speaks to you?</label>
           <select id="feedbackDirection" name="direction" required>
             <option value="" selected disabled>Choose a direction</option>
@@ -262,8 +266,17 @@
       </div>
       <div class="shortlist-items" id="shortlistItems"><p class="shortlist-empty">Save a piece to start your shortlist.</p></div>
       <div class="panel-bottom">
-        <p>Availability and pricing are confirmed directly with the owner.</p>
-        <button class="button button-dark" id="shareShortlist" type="button" disabled>Share enquiry <span aria-hidden="true">↗</span></button>
+        <p>Send your selected styles and their photo links to the business. Add your email so the owner can reply. Photos are links in the email, not attachments.</p>
+        <form class="shortlist-form" id="shortlistForm" action="https://formspree.io/f/xaejbgjl" method="POST">
+          <input type="hidden" name="_subject" value="Selected-piece enquiry — Ranking Luxury Cloth" />
+          <input type="hidden" name="selected_pieces" id="shortlistPieceData" value="" />
+          <input type="hidden" name="photo_links" id="shortlistPhotoLinks" value="" />
+          <label class="sr-only" for="shortlistEmail">Your email, so the owner can reply</label>
+          <input id="shortlistEmail" name="_replyto" type="email" autocomplete="email" maxlength="254" placeholder="Your email address" required />
+          <label class="sr-only" for="shortlistNote">Optional message to the owner</label>
+          <textarea id="shortlistNote" name="message" rows="2" maxlength="500" placeholder="Optional message for the owner"></textarea>
+          <button class="button button-dark" id="shareShortlist" type="submit" disabled>Send enquiry by email <span aria-hidden="true">↗</span></button>
+        </form>
         <span class="panel-status" id="shortlistStatus" aria-live="polite"></span>
       </div>
     </aside>

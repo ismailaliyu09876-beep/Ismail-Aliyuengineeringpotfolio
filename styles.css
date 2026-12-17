@@ -206,6 +206,9 @@ img { display: block; max-width: 100%; }
 .feedback-form { display: flex; flex-direction: column; align-items: stretch; }
 .feedback-form > label, .feedback-form legend { margin: 0 0 9px; color: #eeece4; font-size: 11px; }
 .feedback-form select, .feedback-form textarea { width: 100%; margin-bottom: 23px; padding: 13px 12px; border: 1px solid rgba(255,255,255,.28); border-radius: 0; outline: none; background: #243b38; color: white; font-size: 12px; }
+.feedback-form .feedback-text-input { width: 100%; margin: 0 0 23px; padding: 13px 12px; border: 1px solid rgba(255,255,255,.28); border-radius: 0; outline: none; background: #243b38; color: white; font-size: 12px; }
+.feedback-form .feedback-text-input:focus { border-color: #d0a17e; }
+.feedback-form .feedback-text-input::placeholder { color: #9eaaa0; }
 .feedback-form select:focus, .feedback-form textarea:focus { border-color: #d0a17e; }
 .feedback-form select option { color: var(--ink); background: var(--white); }
 .feedback-form textarea { min-height: 98px; resize: vertical; }
@@ -247,6 +250,10 @@ img { display: block; max-width: 100%; }
 .remove-piece { border: 0; background: transparent; color: var(--rust); font-size: 11px; text-decoration: underline; }
 .panel-bottom { padding-top: 19px; border-top: 1px solid var(--line); }
 .panel-bottom > p { color: #74766e; font-size: 10px; line-height: 1.6; }
+.shortlist-form { display: flex; flex-direction: column; gap: 9px; }
+.shortlist-form input, .shortlist-form textarea { width: 100%; padding: 11px 10px; border: 1px solid var(--line); border-radius: 0; outline: none; background: var(--white); color: var(--ink); font-size: 11px; }
+.shortlist-form input:focus, .shortlist-form textarea:focus { border-color: var(--rust); }
+.shortlist-form textarea { min-height: 58px; resize: vertical; }
 .panel-bottom .button { width: 100%; margin-top: 7px; }
 .panel-bottom .button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 .panel-status { display: block; min-height: 17px; margin-top: 9px; color: var(--rust); font-size: 10px; line-height: 1.5; }

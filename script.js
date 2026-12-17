@@ -18,6 +18,7 @@ const panelCount = document.querySelector("#panelCount");
 const shortlistItems = document.querySelector("#shortlistItems");
 const shortlistPanel = document.querySelector("#shortlistPanel");
 const scrim = document.querySelector("#scrim");
+const shortlistForm = document.querySelector("#shortlistForm");
 const shareShortlist = document.querySelector("#shareShortlist");
 const menuToggle = document.querySelector(".menu-toggle");
 const mainNav = document.querySelector("#mainNav");
@@ -56,9 +57,20 @@ searchInput.addEventListener("input", filterPieces);
 
 function updateShortlist() {
   const currentItems = pieces.filter((piece) => selectedPieces.has(piece.id));
+  const pieceDetails = currentItems.map((piece) => {
+    const image = document.querySelector(`.piece-card [data-id="${piece.id}"]`).closest(".piece-card").querySelector("img");
+    const imageUrl = new URL(image.getAttribute("src"), window.location.href).href;
+    return { ...piece, imageUrl };
+  });
   shortlistCount.textContent = currentItems.length;
   panelCount.textContent = `(${currentItems.length})`;
   shareShortlist.disabled = currentItems.length === 0;
+  document.querySelector("#shortlistPieceData").value = pieceDetails
+    .map((piece) => `RLC / ${piece.id} — ${piece.name} (${piece.direction})`)
+    .join("\n");
+  document.querySelector("#shortlistPhotoLinks").value = pieceDetails
+    .map((piece) => `RLC / ${piece.id} — ${piece.name}: ${piece.imageUrl}`)
+    .join("\n");
 
   if (currentItems.length === 0) {
     shortlistItems.innerHTML = '<p class="shortlist-empty">Save a piece to start your shortlist.</p>';
@@ -140,49 +152,8 @@ shortlistItems.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && shortlistPanel.classList.contains("is-open")) closeShortlist();
 });
 
-shareShortlist.addEventListener("click", async () => {
-  const currentItems = pieces.filter((piece) => selectedPieces.has(piece.id));
-  if (currentItems.length === 0) return;
-  const text = [
-    "Hello Ranking Luxury Cloth,",
-    "",
-    "I would like to ask about these pieces:",
-    ...currentItems.map((piece) => `• RLC / ${piece.id} — ${piece.name} (${piece.direction})`),
-    "",
-    "Please share current availability and pricing.",
-  ].join("\n");
-
-  await shareMessage({ title: "Enquiry — Ranking Luxury Cloth", text }, "#shortlistStatus");
-});
-
-async function shareMessage(message, statusSelector) {
-  const status = document.querySelector(statusSelector);
-  status.textContent = "";
-  if (navigator.share) {
-    try {
-      await navigator.share(message);
-      status.textContent = "Share sheet opened. Choose your messaging app to send this to the business.";
-      return;
-    } catch (error) {
-      if (error.name === "AbortError") return;
-    }
-  }
-
-  try {
-    await navigator.clipboard.writeText(message.text);
-    status.textContent = "Message copied. Paste it into your preferred messaging app to send it to the business.";
-  } catch {
-    status.textContent = "Sharing is unavailable in this browser. Please copy your message and send it manually.";
-  }
-}
-
-document.querySelector("#feedbackForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const form = event.currentTarget;
+async function submitForm(form, status, submitButton, successMessage, onSuccess) {
   if (!form.reportValidity()) return;
-
-  const status = document.querySelector("#feedbackStatus");
-  const submitButton = form.querySelector('button[type="submit"]');
   status.textContent = "";
   submitButton.disabled = true;
   submitButton.setAttribute("aria-busy", "true");
@@ -197,19 +168,63 @@ document.querySelector("#feedbackForm").addEventListener("submit", async (event)
 
     if (!response.ok) {
       const details = result?.errors?.map((error) => error.message).filter(Boolean).join(" ");
-      throw new Error(details || result?.error || "The form service could not accept your feedback.");
+      throw new Error(details || result?.error || "The form service could not accept your message.");
     }
 
-    form.reset();
-    status.textContent = "Thanks — your feedback has been sent to Ranking Luxury Cloth.";
+    status.textContent = successMessage;
+    onSuccess();
   } catch (error) {
     status.textContent = error instanceof TypeError
       ? "Could not connect to the feedback service. Check your connection and try again."
       : error.message;
   } finally {
-    submitButton.disabled = false;
+    submitButton.disabled = selectedPieces.size === 0 && form.id === "shortlistForm";
     submitButton.removeAttribute("aria-busy");
   }
+}
+
+document.querySelector("#feedbackForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const status = document.querySelector("#feedbackStatus");
+  const submitButton = form.querySelector('button[type="submit"]');
+  await submitForm(
+    form,
+    status,
+    submitButton,
+    "Thanks — your feedback has been sent. The owner can reply to the email you provided.",
+    () => form.reset(),
+  );
+});
+
+shortlistForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const status = document.querySelector("#shortlistStatus");
+  await submitForm(
+    shortlistForm,
+    status,
+    shareShortlist,
+    "Enquiry sent with links to your selected pieces. The owner can reply to your email.",
+    () => {
+      shortlistForm.reset();
+      selectedPieces.clear();
+      document.querySelectorAll(".save-piece").forEach((button) => {
+        button.setAttribute("aria-pressed", "false");
+        const piece = pieces.find((item) => item.id === button.dataset.id);
+        button.setAttribute("aria-label", `Add ${piece.name} to shortlist`);
+      });
+      updateShortlist();
+    },
+  );
+});
+
+document.querySelector("#feedbackPiece").addEventListener("change", (event) => {
+  const match = event.target.value.match(/RLC \/ (\d{3})/);
+  const piece = match && pieces.find((item) => item.id === match[1]);
+  const image = piece && document.querySelector(`.piece-card [data-id="${piece.id}"]`).closest(".piece-card").querySelector("img");
+  document.querySelector("#feedbackPhotoLink").value = image
+    ? new URL(image.getAttribute("src"), window.location.href).href
+    : "";
 });
 
 menuToggle.addEventListener("click", () => {

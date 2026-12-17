@@ -19,7 +19,7 @@ Replace the owner and collection photos under `assets/photos/` when updated imag
 
 ## Feedback and enquiries
 
-The feedback form submits to Formspree (`https://formspree.io/f/xaejbgjl`), which processes entries and forwards them to the business email configured and verified in Formspree. The static site does not store submissions. The shortlist enquiry remains a device share/copy action for the visitor to send manually. Formspree is a third-party service; review its privacy terms and submission limits.
+The feedback and selected-piece enquiry forms submit to Formspree (`https://formspree.io/f/xaejbgjl`), which processes entries and forwards them to the business email configured and verified in Formspree. Visitors provide their email address in the Reply-To field so the owner can respond directly. Selected-piece enquiries include links to the corresponding hosted product photos; images are not attached. The static site does not store submissions. Formspree is a third-party service; review its privacy terms and submission limits.
 
 ## Deployment
 
