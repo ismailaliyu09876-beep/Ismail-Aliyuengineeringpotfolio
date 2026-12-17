@@ -1,78 +1,217 @@
-const cart = [];
-const cartCount = document.querySelector("#cartCount");
-const cartTotal = document.querySelector("#cartTotal");
-const cartItems = document.querySelector(".cart-items");
-const cartPanel = document.querySelector(".cart-panel");
-const overlay = document.querySelector(".overlay");
+const pieces = [
+  { id: "001", name: "Shoreline shirt", direction: "The Essentialist" },
+  { id: "002", name: "Clean Cut overshirt", direction: "The Tailor" },
+  { id: "003", name: "Earth Form tunic", direction: "The Artisan" },
+  { id: "004", name: "After Hours set", direction: "The Statement" },
+  { id: "005", name: "Still Form coat", direction: "The Essentialist" },
+  { id: "006", name: "Open Horizon shirt", direction: "The Tailor" },
+];
 
-function renderCart() {
-  cartCount.textContent = cart.length;
-  const total = cart.reduce((sum, item) => sum + item.price, 0);
-  cartTotal.textContent = `$${total}`;
+const cards = [...document.querySelectorAll(".piece-card")];
+const filters = [...document.querySelectorAll(".direction-filter")];
+const searchInput = document.querySelector("#collectionSearch");
+const resultsLabel = document.querySelector("#resultsLabel");
+const emptyResults = document.querySelector("#emptyResults");
+const selectedPieces = new Set();
+const shortlistCount = document.querySelector("#shortlistCount");
+const panelCount = document.querySelector("#panelCount");
+const shortlistItems = document.querySelector("#shortlistItems");
+const shortlistPanel = document.querySelector("#shortlistPanel");
+const scrim = document.querySelector("#scrim");
+const shareShortlist = document.querySelector("#shareShortlist");
+const menuToggle = document.querySelector(".menu-toggle");
+const mainNav = document.querySelector("#mainNav");
 
-  if (cart.length === 0) {
-    cartItems.innerHTML = '<p class="empty-cart">Your bag is empty.</p>';
-    return;
+let activeFilter = "all";
+
+function filterPieces() {
+  const query = searchInput.value.trim().toLowerCase();
+  let visibleCount = 0;
+
+  cards.forEach((card) => {
+    const matchesStyle = activeFilter === "all" || card.dataset.style === activeFilter;
+    const matchesSearch = !query || card.dataset.search.includes(query);
+    const visible = matchesStyle && matchesSearch;
+    card.hidden = !visible;
+    if (visible) visibleCount += 1;
+  });
+
+  resultsLabel.textContent = `Showing ${visibleCount} numbered ${visibleCount === 1 ? "piece" : "pieces"}`;
+  emptyResults.hidden = visibleCount > 0;
+}
+
+filters.forEach((button) => {
+  button.addEventListener("click", () => {
+    activeFilter = button.dataset.filter;
+    filters.forEach((filter) => {
+      const selected = filter === button;
+      filter.classList.toggle("is-active", selected);
+      filter.setAttribute("aria-pressed", String(selected));
+    });
+    filterPieces();
+  });
+});
+
+searchInput.addEventListener("input", filterPieces);
+
+function updateShortlist() {
+  const currentItems = pieces.filter((piece) => selectedPieces.has(piece.id));
+  shortlistCount.textContent = currentItems.length;
+  panelCount.textContent = `(${currentItems.length})`;
+  shareShortlist.disabled = currentItems.length === 0;
+
+  if (currentItems.length === 0) {
+    shortlistItems.innerHTML = '<p class="shortlist-empty">Save a piece to start your shortlist.</p>';
+  } else {
+    shortlistItems.innerHTML = currentItems.map((piece) => `
+      <div class="shortlist-item">
+        <div><strong>${piece.name}</strong><span>RLC / ${piece.id} · ${piece.direction}</span></div>
+        <button class="remove-piece" type="button" data-remove="${piece.id}" aria-label="Remove ${piece.name} from shortlist">Remove</button>
+      </div>
+    `).join("");
+  }
+}
+
+function openShortlist() {
+  shortlistPanel.classList.add("is-open");
+  scrim.classList.add("is-open");
+  shortlistPanel.setAttribute("aria-hidden", "false");
+  document.body.classList.add("no-scroll");
+  document.querySelector(".panel-close").focus();
+}
+
+function closeShortlist() {
+  shortlistPanel.classList.remove("is-open");
+  scrim.classList.remove("is-open");
+  shortlistPanel.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("no-scroll");
+  document.querySelector(".shortlist-trigger").focus();
+}
+
+document.querySelectorAll(".save-piece").forEach((button) => {
+  button.addEventListener("click", () => {
+    const id = button.dataset.id;
+    if (selectedPieces.has(id)) {
+      selectedPieces.delete(id);
+      button.setAttribute("aria-pressed", "false");
+      button.setAttribute("aria-label", `Add ${pieces.find((piece) => piece.id === id).name} to shortlist`);
+    } else {
+      selectedPieces.add(id);
+      button.setAttribute("aria-pressed", "true");
+      button.setAttribute("aria-label", `Remove ${pieces.find((piece) => piece.id === id).name} from shortlist`);
+    }
+    updateShortlist();
+  });
+});
+
+shortlistItems.addEventListener("click", (event) => {
+  const removeButton = event.target.closest("[data-remove]");
+  if (!removeButton) return;
+  selectedPieces.delete(removeButton.dataset.remove);
+  const cardButton = document.querySelector(`.save-piece[data-id="${removeButton.dataset.remove}"]`);
+  cardButton.setAttribute("aria-pressed", "false");
+  cardButton.setAttribute("aria-label", `Add ${pieces.find((piece) => piece.id === removeButton.dataset.remove).name} to shortlist`);
+  updateShortlist();
+});
+
+document.querySelector(".shortlist-trigger").addEventListener("click", openShortlist);
+document.querySelector(".panel-close").addEventListener("click", closeShortlist);
+scrim.addEventListener("click", closeShortlist);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && shortlistPanel.classList.contains("is-open")) closeShortlist();
+});
+
+document.querySelectorAll(".designer-choice").forEach((button) => {
+  button.addEventListener("click", () => {
+    activeFilter = button.dataset.pick;
+    const selectedFilter = filters.find((filter) => filter.dataset.filter === activeFilter);
+    filters.forEach((filter) => {
+      const selected = filter === selectedFilter;
+      filter.classList.toggle("is-active", selected);
+      filter.setAttribute("aria-pressed", String(selected));
+    });
+    searchInput.value = "";
+    filterPieces();
+    document.querySelector("#collection").scrollIntoView({ behavior: "smooth" });
+  });
+});
+
+shortlistItems.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && shortlistPanel.classList.contains("is-open")) closeShortlist();
+});
+
+shareShortlist.addEventListener("click", async () => {
+  const currentItems = pieces.filter((piece) => selectedPieces.has(piece.id));
+  if (currentItems.length === 0) return;
+  const text = [
+    "Hello Ranking Luxury Cloth,",
+    "",
+    "I would like to ask about these pieces:",
+    ...currentItems.map((piece) => `• RLC / ${piece.id} — ${piece.name} (${piece.direction})`),
+    "",
+    "Please share current availability and pricing.",
+  ].join("\n");
+
+  await shareMessage({ title: "Enquiry — Ranking Luxury Cloth", text }, "#shortlistStatus");
+});
+
+async function shareMessage(message, statusSelector) {
+  const status = document.querySelector(statusSelector);
+  status.textContent = "";
+  if (navigator.share) {
+    try {
+      await navigator.share(message);
+      status.textContent = "Share sheet opened. Choose your messaging app to send this to the business.";
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+    }
   }
 
-  cartItems.innerHTML = cart.map((item) => `
-    <div class="cart-item">
-      <div>
-        <strong>${item.name}</strong>
-        <br><span>1 × $${item.price}</span>
-      </div>
-      <strong>$${item.price}</strong>
-    </div>
-  `).join("");
+  try {
+    await navigator.clipboard.writeText(message.text);
+    status.textContent = "Message copied. Paste it into your preferred messaging app to send it to the business.";
+  } catch {
+    status.textContent = "Sharing is unavailable in this browser. Please copy your message and send it manually.";
+  }
 }
 
-function openCart() {
-  cartPanel.classList.add("open");
-  overlay.classList.add("open");
-  cartPanel.setAttribute("aria-hidden", "false");
-}
+document.querySelector("#feedbackForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
 
-function closeCart() {
-  cartPanel.classList.remove("open");
-  overlay.classList.remove("open");
-  cartPanel.setAttribute("aria-hidden", "true");
-}
+  const values = new FormData(form);
+  const note = String(values.get("note") || "").trim();
+  const message = [
+    "Hello Ranking Luxury Cloth,",
+    "",
+    `My preferred design direction: ${values.get("direction")}.`,
+    `Piece I like: ${values.get("piece") || "I’m exploring the whole edit"}.`,
+    `Please make more: ${values.get("vote")}.`,
+    ...(note ? ["", `A note from me: ${note}`] : []),
+    "",
+    "Thank you for inviting feedback on the next collection.",
+  ].join("\n");
 
-document.querySelectorAll(".add-button").forEach((button) => {
-  button.addEventListener("click", () => {
-    cart.push({
-      name: button.dataset.name,
-      price: Number(button.dataset.price),
-    });
-    renderCart();
-    openCart();
+  await shareMessage({ title: "Feedback — Ranking Luxury Cloth", text: message }, "#feedbackStatus");
+});
+
+menuToggle.addEventListener("click", () => {
+  const expanded = menuToggle.getAttribute("aria-expanded") === "true";
+  menuToggle.setAttribute("aria-expanded", String(!expanded));
+  menuToggle.setAttribute("aria-label", expanded ? "Open navigation" : "Close navigation");
+  mainNav.classList.toggle("is-open", !expanded);
+});
+
+mainNav.querySelectorAll("a").forEach((link) => {
+  link.addEventListener("click", () => {
+    mainNav.classList.remove("is-open");
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Open navigation");
   });
 });
 
-document.querySelector(".cart-button").addEventListener("click", openCart);
-document.querySelector(".cart-close").addEventListener("click", closeCart);
-overlay.addEventListener("click", closeCart);
-
-document.querySelectorAll(".favorite").forEach((button) => {
-  button.addEventListener("click", () => {
-    button.classList.toggle("selected");
-    button.textContent = button.classList.contains("selected") ? "♥" : "♡";
-  });
-});
-
-document.querySelectorAll(".filter").forEach((button) => {
-  button.addEventListener("click", () => {
-    document.querySelector(".filter.active").classList.remove("active");
-    button.classList.add("active");
-    const filter = button.dataset.filter;
-
-    document.querySelectorAll(".product").forEach((product) => {
-      product.classList.toggle("hidden", filter !== "all" && product.dataset.category !== filter);
-    });
-  });
-});
-
-document.querySelector(".checkout-button").addEventListener("click", () => {
-  if (cart.length === 0) return;
-  alert("Thank you for choosing Ranking Luxury Cloth. Online checkout can be connected to your payment provider.");
-});
+document.querySelector("#year").textContent = new Date().getFullYear();
+filterPieces();
+updateShortlist();
